@@ -30,6 +30,11 @@ public class ProjectController {
             return ResponseEntity.status(400).body(message);
         }
 
+        if (!project.getStatus().equalsIgnoreCase("Not Started")) {
+
+            return ResponseEntity.status(400).body(new ApiResponse("The status should be not started"));
+        }
+
         projects.add(project);
 
         return ResponseEntity.status(200).body(new ApiResponse("Project added successfully"));
@@ -57,18 +62,42 @@ public class ProjectController {
         return ResponseEntity.status(200).body(new ApiResponse("Project deleted successfully"));
     }
 
-    @PutMapping("/update/status/{index}")
-    public ResponseEntity<?> changeStatus(@PathVariable int index) {
+    @PutMapping("/update/status/{index}/{status}") //fix it
+    public ResponseEntity<?> changeStatus(@PathVariable int index, @PathVariable String status) {
+
+        Project project = projects.get(index);
+
+        if (status.equalsIgnoreCase("Completed")) {
+            return ResponseEntity.status(400).body(new ApiResponse("Project is already completed"));
+        }
+
+        if (project.getStatus().equalsIgnoreCase("Not Started") && !status.equalsIgnoreCase("in progress")) {
+            return ResponseEntity.status(400).body(new ApiResponse("Status is Not started, so you first should change it to in progress before completed (You entered: " + status + ")"));
+        }
+
+        if (project.getStatus().equalsIgnoreCase("in progress") && !status.equalsIgnoreCase("completed")) {
+            return ResponseEntity.status(400).body(new ApiResponse("Status is in progress so you the next one should be completed (You entered: " + status + ")"));
+        }
+
+        project.setStatus(status);
+        return ResponseEntity.status(200).body(new ApiResponse("Project updated successfully"));
+
+    }
+
+    @GetMapping("/get/title/{title}")
+    public ResponseEntity<?> getProjectByTitle (@PathVariable String title) {
+
+        ArrayList<Project> projects1 = new ArrayList<>();
+
         for (Project project : projects) {
-
-            if (project.getId() == index) {
-
-                project.setStatus(!project.isStatus());
-
-                return ResponseEntity.status(200).body(new ApiResponse("Status updated"));
+            if (project.getTitle().equalsIgnoreCase(title)) {
+                projects1.add(project);
+                return ResponseEntity.status(200).body(projects1);
             }
         }
-        return null;
+
+        return ResponseEntity.status(400).body(new ApiResponse("There is no project with given title"));
+
     }
 
     @GetMapping("/get/company/{companyName}")
