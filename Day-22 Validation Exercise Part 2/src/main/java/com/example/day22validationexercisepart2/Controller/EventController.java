@@ -2,6 +2,7 @@ package com.example.day22validationexercisepart2.Controller;
 
 import com.example.day22validationexercisepart2.API.ApiResponse;
 import com.example.day22validationexercisepart2.Model.Event;
+import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.Errors;
 import org.springframework.web.bind.annotation.*;
@@ -22,7 +23,7 @@ public class EventController {
     }
 
     @PostMapping("/add")
-    public ResponseEntity<?> addEvent (@RequestBody Event event, Errors errors) {
+    public ResponseEntity<?> addEvent (@RequestBody @Valid Event event, Errors errors) {
 
         if (errors.hasErrors()) {
             String message = errors.getFieldError().getDefaultMessage();
@@ -35,7 +36,7 @@ public class EventController {
     }
 
     @PutMapping("/update/{index}")
-    public ResponseEntity<?> updateEvent (@PathVariable int index, @RequestBody Event event, Errors errors) {
+    public ResponseEntity<?> updateEvent (@PathVariable int index, @RequestBody @Valid Event event, Errors errors) {
         if (errors.hasErrors()) {
             String message = errors.getFieldError().getDefaultMessage();
 
@@ -54,13 +55,7 @@ public class EventController {
     }
 
     @PutMapping("/update/capacity/{index}")
-    public ResponseEntity<?> changeCapacity (@PathVariable int index, @RequestBody int capacity, Errors errors) { //**
-
-        if (errors.hasErrors()) {
-            String message = errors.getFieldError().getDefaultMessage();
-
-            return ResponseEntity.status(400).body(message);
-        }
+    public ResponseEntity<?> changeCapacity (@PathVariable int index, @RequestBody int capacity) { //**
 
         for (Event event1 : events) {
             if (event1.getId() == index) {
@@ -73,13 +68,8 @@ public class EventController {
     }
 
     @GetMapping("get/{id}")
-    public ResponseEntity<?> getEventsById (@PathVariable int id, Errors errors) {
+    public ResponseEntity<?> getEventsById (@PathVariable int id) {
 
-        if (errors.hasErrors()) {
-            String message = errors.getFieldError().getDefaultMessage();
-
-            return ResponseEntity.status(400).body(message);
-        }
 
         for (Event event : events) {
             if (event.getId() == id) {
